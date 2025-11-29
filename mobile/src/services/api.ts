@@ -68,12 +68,16 @@ export interface APIError {
 }
 
 // API Configuration
-const API_CONFIG = {
+//const API_CONFIG = {
   // Change this to your deployed backend URL
-  baseURL: __DEV__ 
-    ? 'http://localhost:8000' 
-    : 'https://your-production-url.com',
-  timeout: 60000, // 60 seconds for OCR processing
+//  baseURL: __DEV__ 
+//    ? 'http://192.168.140.1:8000' 
+//    : 'https://your-production-url.com',
+//  timeout: 60000, // 60 seconds for OCR processing
+//};
+const API_CONFIG = {
+  baseURL: 'http://10.0.0.134:8000',  // Use YOUR IP address from ipconfig
+  timeout: 60000,
 };
 
 class APIService {

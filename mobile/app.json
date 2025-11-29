@@ -30,16 +30,11 @@
       },
       "package": "com.yourname.addressrouteoptimizer",
       "permissions": [
-        "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.ACCESS_COARSE_LOCATION"
-      ],
-      "config": {
-        "googleMaps": {
-          "apiKey": "YOUR_GOOGLE_MAPS_API_KEY"
-        }
-      }
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -63,6 +58,7 @@
           "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location for route optimization."
         }
       ]
-    ]
+    ],
+    "newArchEnabled": true
   }
 }

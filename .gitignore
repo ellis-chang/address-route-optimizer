@@ -26,6 +26,7 @@ venv/
 ENV/
 env/
 .venv/
+ml-env/
 
 # PyInstaller
 *.manifest
@@ -56,6 +57,7 @@ yarn-debug.log*
 yarn-error.log*
 .npm
 .yarn-integrity
+package-lock.json
 
 # ============== React Native / Expo ==============
 .expo/
@@ -67,6 +69,7 @@ web-build/
 *.key
 *.mobileprovision
 *.orig.*
+.expo-shared/
 
 # ============== IDE ==============
 .idea/
@@ -97,6 +100,7 @@ Thumbs.db
 .env.test.local
 .env.production.local
 *.env
+!.env.example
 
 # ============== Docker ==============
 docker-compose.override.yml
@@ -130,3 +134,8 @@ logs/
 *.tmp
 *.temp
 .cache/
+
+# ============== Test images (optional - remove if you want to include) ==============
+# test_images/
+# *.test.jpg
+# *.test.png

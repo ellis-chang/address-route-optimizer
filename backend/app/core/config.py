@@ -4,7 +4,7 @@ Uses pydantic-settings for environment variable management.
 """
 
 from functools import lru_cache
-from typing import Optional
+from typing import Optional, List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,12 +15,13 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        extra="ignore",  # Ignore extra env vars that aren't defined here
     )
     
     # Application
     app_name: str = "Address Route Optimizer"
     app_version: str = "1.0.0"
-    debug: bool = False
+    debug: bool = True
     
     # Server
     host: str = "0.0.0.0"
@@ -33,7 +34,7 @@ class Settings(BaseSettings):
     
     # Image Processing
     max_image_size_mb: int = 10
-    supported_formats: list[str] = ["jpg", "jpeg", "png", "bmp", "tiff"]
+    supported_formats: List[str] = ["jpg", "jpeg", "png", "bmp", "tiff"]
     
     # Geocoding (OpenStreetMap Nominatim)
     nominatim_url: str = "https://nominatim.openstreetmap.org"
@@ -56,8 +57,15 @@ class Settings(BaseSettings):
     aws_access_key_id: Optional[str] = None
     aws_secret_access_key: Optional[str] = None
     
-    # CORS
-    cors_origins: list[str] = ["*"]
+    # CORS - accepts comma-separated string or uses default
+    cors_origins: str = "*"
+    
+    @property
+    def cors_origins_list(self) -> List[str]:
+        """Parse CORS origins into a list."""
+        if self.cors_origins == "*":
+            return ["*"]
+        return [origin.strip() for origin in self.cors_origins.split(",")]
     
     @property
     def is_production(self) -> bool:

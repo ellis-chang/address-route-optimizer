@@ -1,5 +1,6 @@
 /**
  * Camera Screen - Capture or select images for OCR processing
+ * Updated for Expo SDK 54 / expo-camera 17.x
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -13,11 +14,10 @@ import {
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Camera, CameraType } from 'expo-camera';
+import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import * as Location from 'expo-location';
 
 import { apiService, OCRResult, Coordinates } from '../services';
 
@@ -32,22 +32,13 @@ type CameraScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 
 
 export default function CameraScreen() {
   const navigation = useNavigation<CameraScreenNavigationProp>();
-  const cameraRef = useRef<Camera>(null);
+  const cameraRef = useRef<CameraView>(null);
   
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
-  const [cameraType, setCameraType] = useState(CameraType.back);
+  const [permission, requestPermission] = useCameraPermissions();
+  const [facing, setFacing] = useState<CameraType>('back');
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [processingStatus, setProcessingStatus] = useState('');
-
-  useEffect(() => {
-    requestPermissions();
-  }, []);
-
-  const requestPermissions = async () => {
-    const { status } = await Camera.requestCameraPermissionsAsync();
-    setHasPermission(status === 'granted');
-  };
 
   const takePicture = async () => {
     if (cameraRef.current) {
@@ -56,7 +47,9 @@ export default function CameraScreen() {
           quality: 0.8,
           base64: false,
         });
-        setCapturedImage(photo.uri);
+        if (photo) {
+          setCapturedImage(photo.uri);
+        }
       } catch (error) {
         console.error('Error taking picture:', error);
         Alert.alert('Error', 'Failed to take picture. Please try again.');
@@ -67,7 +60,7 @@ export default function CameraScreen() {
   const pickImage = async () => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ['images'],
         allowsEditing: false,
         quality: 0.8,
       });
@@ -130,8 +123,12 @@ export default function CameraScreen() {
     setCapturedImage(null);
   };
 
+  const toggleCameraFacing = () => {
+    setFacing(current => (current === 'back' ? 'front' : 'back'));
+  };
+
   // Permission not granted
-  if (hasPermission === null) {
+  if (!permission) {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color="#1a73e8" />
@@ -140,7 +137,7 @@ export default function CameraScreen() {
     );
   }
 
-  if (hasPermission === false) {
+  if (!permission.granted) {
     return (
       <SafeAreaView style={styles.centerContainer}>
         <Text style={styles.permissionText}>📷</Text>
@@ -148,7 +145,7 @@ export default function CameraScreen() {
         <Text style={styles.permissionMessage}>
           Please grant camera permission to capture address images.
         </Text>
-        <TouchableOpacity style={styles.permissionButton} onPress={requestPermissions}>
+        <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
           <Text style={styles.permissionButtonText}>Grant Permission</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.galleryButton} onPress={pickImage}>
@@ -200,10 +197,10 @@ export default function CameraScreen() {
   // Camera view
   return (
     <View style={styles.container}>
-      <Camera
+      <CameraView
         ref={cameraRef}
         style={styles.camera}
-        type={cameraType}
+        facing={facing}
       >
         <SafeAreaView style={styles.cameraOverlay}>
           {/* Header */}
@@ -240,18 +237,14 @@ export default function CameraScreen() {
 
             <TouchableOpacity
               style={styles.flipButton}
-              onPress={() =>
-                setCameraType(
-                  cameraType === CameraType.back ? CameraType.front : CameraType.back
-                )
-              }
+              onPress={toggleCameraFacing}
             >
               <Text style={styles.controlIcon}>🔄</Text>
               <Text style={styles.controlLabel}>Flip</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
-      </Camera>
+      </CameraView>
     </View>
   );
 }
