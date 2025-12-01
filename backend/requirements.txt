@@ -11,6 +11,9 @@ opencv-python-headless>=4.8.1.78
 Pillow>=10.1.0
 numpy>=1.26.2
 
+# EasyOCR for better handwriting recognition
+easyocr>=1.7.1
+
 # Geocoding and Routing
 geopy>=2.4.1
 requests>=2.31.0
